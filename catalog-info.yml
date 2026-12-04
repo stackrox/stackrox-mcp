@@ -1,0 +1,52 @@
+apiVersion: mcp/v1beta1
+kind: MCPServer
+metadata:
+  name: acs-mcp-server
+  namespace: rhacs
+  title: ACS MCP Server
+  description: >-
+    Model Context Protocol (MCP) server to bridge Red Hat Advanced Cluster Security for Kubernetes data with advanced AI models.
+  labels:
+    distribution: external
+  annotations:
+    github.com/project-slug: stackrox/stackrox-mcp
+    backstage.io/source-location: url:https://github.com/stackrox/stackrox-mcp/tree/main/
+    servicenow.com/appcode: ACS-002
+    jira/project-key: ROX
+  tags:
+    - mcp-server
+    - acs
+    - security
+    - kubernetes
+    - vulnerability-management
+  links:
+    - url: https://github.com/stackrox/stackrox-mcp/blob/main/README.md
+      title: README
+      type: documentation
+    - url: https://github.com/stackrox/stackrox-mcp/issues
+      title: Report an issue
+      type: issue-tracker
+spec:
+  # runs in the customer's environment
+  type: local
+  auth:
+    type: bearer
+  # "beta" = tech preview; "ga" = general availability
+  lifecycle: beta
+  # rover group
+  owner: group:redhat/acs-general-engineering
+  packages:
+    - type: docker
+      registry: "registry.redhat.io"
+      name: "agentic-cluster-security-suite-tech-preview/acs-mcp-server-rhel9"
+      version: "0.2"
+  primitives:
+    - type: tool
+      name: list_secured_clusters
+      description: "List all clusters secured by Red Hat Advanced Cluster Security (ACS)."
+    - type: tool
+      name: get_deployments_for_cve
+      description: "Get list of deployments secured by Red Hat Advanced Cluster Security (ACS) where a specified vulnerability is detected in application or platform container images."
+    - type: tool
+      name: get_nodes_for_cve
+      description: "Get aggregated node groups secured by Red Hat Advanced Cluster Security (ACS) where a specified vulnerability is detected in node operating system packages, grouped by cluster and OS image."
