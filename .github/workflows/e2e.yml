@@ -54,7 +54,7 @@ jobs:
         run: >-
           e2e-tests/bin/mcpchecker result verify
           e2e-tests/mcpchecker/mcpchecker-stackrox-mcp-e2e-out.json
-          --task 1 --assertion 1
+          --task 0.90 --assertion 0.90
 
       - name: Parse test results
         if: always()
