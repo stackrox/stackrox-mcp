@@ -35,7 +35,7 @@ jobs:
       - name: Run golangci-lint
         uses: golangci/golangci-lint-action@v9
         with:
-          version: v2.10.1
+          version: v2.16.0
 
       - name: Run hadolint
         uses: hadolint/hadolint-action@v3.3.0

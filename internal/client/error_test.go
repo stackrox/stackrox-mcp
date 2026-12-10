@@ -10,17 +10,21 @@ import (
 	"google.golang.org/grpc/status"
 )
 
+const (
+	getDeploymentOperation = "GetDeployment"
+)
+
 func TestNewError_WithGRPCError(t *testing.T) {
 	grpcErr := status.Error(codes.Unauthenticated, "invalid token")
-	err := NewError(grpcErr, "GetDeployment")
+	err := NewError(grpcErr, getDeploymentOperation)
 
 	require.NotNil(t, err)
 	assert.Equal(t, codes.Unauthenticated, err.Code)
 	assert.False(t, err.Retriable)
 	assert.Contains(t, err.Message, "Authentication failed")
-	assert.Contains(t, err.Message, "GetDeployment")
+	assert.Contains(t, err.Message, getDeploymentOperation)
 	assert.Equal(t, grpcErr, err.OriginalErr)
-	assert.Equal(t, "GetDeployment", err.Operation)
+	assert.Equal(t, getDeploymentOperation, err.Operation)
 }
 
 func TestNewError_WithNonGRPCError(t *testing.T) {
@@ -44,7 +48,7 @@ func TestNewError_WithNilError(t *testing.T) {
 
 func TestError_ErrorMethod(t *testing.T) {
 	grpcErr := status.Error(codes.NotFound, "deployment not found")
-	err := NewError(grpcErr, "GetDeployment")
+	err := NewError(grpcErr, getDeploymentOperation)
 
 	assert.Equal(t, err.Message, err.Error())
 }
@@ -99,7 +103,7 @@ func TestFormatMessage_AllCodes(t *testing.T) {
 		"Unauthenticated": {
 			code:            codes.Unauthenticated,
 			detail:          "token expired",
-			operation:       "GetDeployment",
+			operation:       getDeploymentOperation,
 			expectedMessage: "Authentication failed",
 		},
 		"PermissionDenied": {
@@ -111,31 +115,31 @@ func TestFormatMessage_AllCodes(t *testing.T) {
 		"NotFound": {
 			code:            codes.NotFound,
 			detail:          "deployment not found",
-			operation:       "GetDeployment",
+			operation:       getDeploymentOperation,
 			expectedMessage: "Resource not found",
 		},
 		"InvalidArgument": {
 			code:            codes.InvalidArgument,
 			detail:          "invalid deployment ID",
-			operation:       "GetDeployment",
+			operation:       getDeploymentOperation,
 			expectedMessage: "Invalid argument",
 		},
 		"Unavailable": {
 			code:            codes.Unavailable,
 			detail:          "service unavailable",
-			operation:       "GetDeployment",
+			operation:       getDeploymentOperation,
 			expectedMessage: "StackRox Central is temporarily unavailable",
 		},
 		"DeadlineExceeded": {
 			code:            codes.DeadlineExceeded,
 			detail:          "timeout",
-			operation:       "GetDeployment",
+			operation:       getDeploymentOperation,
 			expectedMessage: "Request timed out after 30 seconds",
 		},
 		"ResourceExhausted": {
 			code:            codes.ResourceExhausted,
 			detail:          "rate limit exceeded",
-			operation:       "GetDeployment",
+			operation:       getDeploymentOperation,
 			expectedMessage: "Resource exhausted",
 		},
 		"Aborted": {
@@ -159,25 +163,25 @@ func TestFormatMessage_AllCodes(t *testing.T) {
 		"Unimplemented": {
 			code:            codes.Unimplemented,
 			detail:          "method not supported",
-			operation:       "GetDeployment",
+			operation:       getDeploymentOperation,
 			expectedMessage: "Operation not implemented",
 		},
 		"Canceled": {
 			code:            codes.Canceled,
 			detail:          "operation cancelled",
-			operation:       "GetDeployment",
+			operation:       getDeploymentOperation,
 			expectedMessage: "Operation was cancelled",
 		},
 		"Unknown": {
 			code:            codes.Unknown,
 			detail:          "unknown error",
-			operation:       "GetDeployment",
+			operation:       getDeploymentOperation,
 			expectedMessage: "Unknown error occurred",
 		},
 		"Internal": {
 			code:            codes.Internal,
 			detail:          "internal server error",
-			operation:       "GetDeployment",
+			operation:       getDeploymentOperation,
 			expectedMessage: "Internal server error",
 		},
 		"Empty operation": {
@@ -189,7 +193,7 @@ func TestFormatMessage_AllCodes(t *testing.T) {
 		"Default case": {
 			code:            codes.DataLoss,
 			detail:          "data loss",
-			operation:       "GetDeployment",
+			operation:       getDeploymentOperation,
 			expectedMessage: "Error code DataLoss",
 		},
 	}
@@ -204,8 +208,8 @@ func TestFormatMessage_AllCodes(t *testing.T) {
 }
 
 func TestFormatMessage_ContainsOperationName(t *testing.T) {
-	message := formatMessage(codes.Unknown, "test error", "GetDeployment")
-	assert.Contains(t, message, "GetDeployment")
+	message := formatMessage(codes.Unknown, "test error", getDeploymentOperation)
+	assert.Contains(t, message, getDeploymentOperation)
 }
 
 func TestError_Fields(t *testing.T) {

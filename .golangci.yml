@@ -1,5 +1,6 @@
 version: "2"
 run:
+  go: "1.27"
   timeout: 240m
   modules-download-mode: readonly
   allow-parallel-runners: true
@@ -15,6 +16,7 @@ linters:
     - wsl
     - depguard
     - exhaustruct
+    - exhaustruct_v5
     - paralleltest
     - testpackage
     - noinlineerr

@@ -13,7 +13,7 @@ func TestWithMCPRequestContext(t *testing.T) {
 	mcpReq := &mcp.CallToolRequest{
 		Extra: &mcp.RequestExtra{
 			Header: http.Header{
-				"Authorization": []string{"Bearer test-token"},
+				authorizationHeader: []string{"Bearer test-token"},
 			},
 		},
 	}
