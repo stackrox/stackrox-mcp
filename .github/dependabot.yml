@@ -16,6 +16,9 @@ updates:
 
   - package-ecosystem: "gomod"
     directory: "/e2e-tests/tools"
+    groups:
+      tools:
+        patterns: ["*"]
     schedule:
       interval: "weekly"
       day: "monday"
