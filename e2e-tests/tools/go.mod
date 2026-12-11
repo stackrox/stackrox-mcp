@@ -1,6 +1,6 @@
 module github.com/stackrox/stackrox-mcp/e2e-tests
 
-go 1.27.2
+go 1.27.4
 
 require (
 	actionlint.kjanat.dev v1.17.0
