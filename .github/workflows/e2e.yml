@@ -17,6 +17,9 @@ jobs:
     name: Run E2E Tests
     runs-on: ubuntu-latest
     permissions:
+      actions: read
+      checks: read
+      statuses: read
       contents: read
       pull-requests: write
 
@@ -78,12 +81,8 @@ jobs:
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
           else
-            {
-              echo "total=0"
-              echo "passed=0"
-              echo "failed=0"
-              echo "summary=No results file found"
-            } >> "$GITHUB_OUTPUT"
+            echo "summary=This run produced no E2E report." >> "$GITHUB_OUTPUT"
+            exit 1
           fi
 
       # Verify that the mcpchecker JSON output format is compatible with our
@@ -122,36 +121,38 @@ jobs:
           comment-author: 'github-actions[bot]'
           body-includes: '<!-- e2e-test-results -->'
 
-      - name: Create or update comment - Success
-        if: success()
+      - name: Prepare E2E comment
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          SUMMARY: ${{ steps.parse_results.outputs.summary }}
+          STATUS: ${{ job.status }}
+          ARTIFACT_URL: ${{ steps.upload_artifacts.outputs.artifact-url }}
+        run: |
+          report=e2e-tests/mcpchecker/mcpchecker-stackrox-mcp-e2e-out.json
+          {
+            echo '<!-- e2e-test-results -->'
+            echo "## E2E Test Results ($STATUS)"
+            echo
+            echo "Commit \`$HEAD_SHA\` · [Workflow logs]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+            if [[ -n "$ARTIFACT_URL" ]]; then echo "[Test artifacts]($ARTIFACT_URL)"; fi
+            echo
+            echo '```'
+            echo "$SUMMARY"
+            echo '```'
+            echo
+            if [[ -f "$report" ]]; then
+              bash scripts/e2e-result-diff.sh "$report" | tee -a "$GITHUB_STEP_SUMMARY"
+            fi
+          } > "$RUNNER_TEMP/e2e-comment.md"
+
+      - name: Create or update E2E comment
+        if: always()
         uses: peter-evans/create-or-update-comment@v5
         with:
           comment-id: ${{ steps.find_comment.outputs.comment-id }}
           issue-number: ${{ github.event.pull_request.number }}
           edit-mode: replace
-          body: |
-            <!-- e2e-test-results -->
-            ## E2E Test Results
-
-            **Commit:** ${{ github.event.pull_request.head.sha }}
-            **Workflow Run:** [View Details](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
-            **Artifacts:** [Download test results & logs](${{ steps.upload_artifacts.outputs.artifact-url }})
-
-            ```
-            ${{ steps.parse_results.outputs.summary }}
-            ```
-
-      - name: Create or update comment - Failure
-        if: failure()
-        uses: peter-evans/create-or-update-comment@v5
-        with:
-          comment-id: ${{ steps.find_comment.outputs.comment-id }}
-          issue-number: ${{ github.event.pull_request.number }}
-          edit-mode: replace
-          body: |
-            <!-- e2e-test-results -->
-            ## E2E Test Results - ❌ Job Failed
-
-            **Commit:** ${{ github.event.pull_request.head.sha }}
-            **Workflow Run:** [View Details](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
-            **Artifacts:** [Download test results & logs](${{ steps.upload_artifacts.outputs.artifact-url }})
+          body-path: ${{ runner.temp }}/e2e-comment.md
