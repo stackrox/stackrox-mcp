@@ -10,10 +10,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-const (
-	jsonNull = "null"
-)
-
 // TestMustMarshal_SimpleTypes tests marshaling of primitive types.
 func TestMustMarshal_SimpleTypes(t *testing.T) {
 	tests := map[string]struct {
@@ -134,15 +130,15 @@ func TestMustMarshal_SpecialValues(t *testing.T) {
 	}{
 		"nil slice": {
 			([]int)(nil),
-			jsonNull,
+			`null`,
 		},
 		"nil map": {
 			(map[string]int)(nil),
-			jsonNull,
+			`null`,
 		},
 		"nil pointer": {
 			(*string)(nil),
-			jsonNull,
+			`null`,
 		},
 		"pointer to string": {
 			new("test"),

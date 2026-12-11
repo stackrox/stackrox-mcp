@@ -17,6 +17,7 @@ linters:
     - depguard
     - exhaustruct
     - exhaustruct_v5
+    - goconst
     - paralleltest
     - testpackage
     - noinlineerr
@@ -25,6 +26,10 @@ linters:
     - err113
     # allow replacements in go.mod
     - gomoddirectives
+  settings:
+    wrapcheck:
+      extra-ignore-sigs:
+        - "func github.com/stackrox/stackrox-mcp/internal/client.NewError("
 issues:
   max-issues-per-linter: 0
   max-same-issues: 0

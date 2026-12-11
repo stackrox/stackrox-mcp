@@ -25,14 +25,14 @@ func TestExtractBearerToken_Failures(t *testing.T) {
 		"wrong bearer prefix": &mcp.CallToolRequest{
 			Extra: &mcp.RequestExtra{
 				Header: http.Header{
-					authorizationHeader: []string{"Not-Bearer test"},
+					"Authorization": []string{"Not-Bearer test"},
 				},
 			},
 		},
 		"empty token": &mcp.CallToolRequest{
 			Extra: &mcp.RequestExtra{
 				Header: http.Header{
-					authorizationHeader: []string{"Bearer   "},
+					"Authorization": []string{"Bearer   "},
 				},
 			},
 		},
@@ -52,7 +52,7 @@ func TestExtractBearerToken_Success(t *testing.T) {
 	req := &mcp.CallToolRequest{
 		Extra: &mcp.RequestExtra{
 			Header: http.Header{
-				authorizationHeader: []string{"Bearer my-token"},
+				"Authorization": []string{"Bearer my-token"},
 			},
 		},
 	}
@@ -66,7 +66,7 @@ func TestPassthroughTokenCredentials_Success(t *testing.T) {
 	mcpReq := &mcp.CallToolRequest{
 		Extra: &mcp.RequestExtra{
 			Header: http.Header{
-				authorizationHeader: []string{"Bearer token-123"},
+				"Authorization": []string{"Bearer token-123"},
 			},
 		},
 	}
