@@ -27,12 +27,6 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
-const (
-	certificatePEMType = "CERTIFICATE"
-	centralEndpoint    = "central.stackrox.io:8443"
-	dummyToken         = "dummy"
-)
-
 func TestClientReconnectsAfterServerRestart(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
@@ -42,7 +36,7 @@ func TestClientReconnectsAfterServerRestart(t *testing.T) {
 	cfg := &config.CentralConfig{
 		URL:                   listener.Addr().String(),
 		AuthType:              config.AuthTypeStatic,
-		APIToken:              dummyToken,
+		APIToken:              "dummy",
 		InsecureSkipTLSVerify: true,
 		RequestTimeout:        time.Second,
 		MaxRetries:            3,
@@ -99,7 +93,7 @@ func TestClient_tlsConfig(t *testing.T) {
 		expectedServer string
 	}{
 		"hostname": {
-			url:            centralEndpoint,
+			url:            "central.stackrox.io:8443",
 			expectedServer: "central.stackrox.io",
 		},
 		"https scheme": {
@@ -137,7 +131,7 @@ func TestClient_tlsConfig(t *testing.T) {
 func TestClient_tlsConfig_insecureSkipVerify(t *testing.T) {
 	client := &Client{
 		config: &config.CentralConfig{
-			URL:                   centralEndpoint,
+			URL:                   "central.stackrox.io:8443",
 			InsecureSkipTLSVerify: true,
 		},
 	}
@@ -180,7 +174,7 @@ func generateTestCAWithKey(t *testing.T) ([]byte, *x509.Certificate, *ecdsa.Priv
 	caCert, err := x509.ParseCertificate(certDER)
 	require.NoError(t, err)
 
-	caCertPEM := pem.EncodeToMemory(&pem.Block{Type: certificatePEMType, Bytes: certDER})
+	caCertPEM := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: certDER})
 
 	return caCertPEM, caCert, caKey
 }
@@ -282,7 +276,7 @@ func TestClient_tlsConfig_WithCACertPath(t *testing.T) {
 
 	client := &Client{
 		config: &config.CentralConfig{
-			URL:        centralEndpoint,
+			URL:        "central.stackrox.io:8443",
 			CACertPath: path,
 		},
 	}
@@ -296,7 +290,7 @@ func TestClient_tlsConfig_WithCACertPath(t *testing.T) {
 func TestClient_tlsConfig_EmptyCACertPath(t *testing.T) {
 	client := &Client{
 		config: &config.CentralConfig{
-			URL:        centralEndpoint,
+			URL:        "central.stackrox.io:8443",
 			CACertPath: "",
 		},
 	}
@@ -310,7 +304,7 @@ func TestClient_tlsConfig_EmptyCACertPath(t *testing.T) {
 func TestClient_tlsConfig_NonexistentCACertPath(t *testing.T) {
 	client := &Client{
 		config: &config.CentralConfig{
-			URL:        centralEndpoint,
+			URL:        "central.stackrox.io:8443",
 			CACertPath: "/nonexistent/ca.crt",
 		},
 	}
@@ -323,9 +317,9 @@ func TestClient_tlsConfig_NonexistentCACertPath(t *testing.T) {
 func TestClient_Connect_SanitizesTLSConfigError(t *testing.T) {
 	client := &Client{
 		config: &config.CentralConfig{
-			URL:        centralEndpoint,
+			URL:        "central.stackrox.io:8443",
 			AuthType:   config.AuthTypeStatic,
-			APIToken:   dummyToken,
+			APIToken:   "dummy",
 			CACertPath: "/nonexistent/secret/path/ca.crt",
 		},
 	}
@@ -358,7 +352,7 @@ func generateTestCert(
 	certDER, err := x509.CreateCertificate(rand.Reader, template, parent, &key.PublicKey, signingKey)
 	require.NoError(t, err)
 
-	certPEM := pem.EncodeToMemory(&pem.Block{Type: certificatePEMType, Bytes: certDER})
+	certPEM := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: certDER})
 
 	return certPEM
 }
@@ -426,7 +420,7 @@ func generateTestServerCert(t *testing.T, caCert *x509.Certificate, caKey *ecdsa
 	certDER, err := x509.CreateCertificate(rand.Reader, template, caCert, &serverKey.PublicKey, caKey)
 	require.NoError(t, err)
 
-	certPEM := pem.EncodeToMemory(&pem.Block{Type: certificatePEMType, Bytes: certDER})
+	certPEM := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: certDER})
 
 	keyDER, err := x509.MarshalECPrivateKey(serverKey)
 	require.NoError(t, err)
@@ -471,7 +465,7 @@ func TestClient_ConnectWithCACert_Positive(t *testing.T) {
 	cfg := &config.CentralConfig{
 		URL:                   lis.Addr().String(),
 		AuthType:              config.AuthTypeStatic,
-		APIToken:              dummyToken,
+		APIToken:              "dummy",
 		InsecureSkipTLSVerify: false,
 		CACertPath:            caCertPath,
 		RequestTimeout:        2 * time.Second,
@@ -513,7 +507,7 @@ func TestClient_ConnectWithoutCACert_Negative(t *testing.T) {
 	cfg := &config.CentralConfig{
 		URL:                   lis.Addr().String(),
 		AuthType:              config.AuthTypeStatic,
-		APIToken:              dummyToken,
+		APIToken:              "dummy",
 		InsecureSkipTLSVerify: false,
 		RequestTimeout:        2 * time.Second,
 		// MaxRetries must be >= 1 so the retry interceptor actually invokes the RPC.

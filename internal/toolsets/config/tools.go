@@ -119,7 +119,7 @@ func (t *listClustersTool) getClusters(ctx context.Context, req *mcp.CallToolReq
 		// Convert gRPC error to client error
 		clientErr := client.NewError(err, "GetClusters")
 
-		return nil, errors.WithStack(clientErr)
+		return nil, clientErr
 	}
 
 	// Convert all clusters to ClusterInfo objects

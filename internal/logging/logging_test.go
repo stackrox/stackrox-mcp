@@ -14,10 +14,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-const (
-	invalidLevel = "INVALID"
-)
-
 func TestSetupLogging(t *testing.T) {
 	// Clear any existing LOG_LEVEL environment variable.
 	require.NoError(t, os.Unsetenv("LOG_LEVEL"))
@@ -52,7 +48,7 @@ func TestSetupLoggingWithEnvVar(t *testing.T) {
 			expectedLevel: slog.LevelError,
 		},
 		"Invalid level defaults to INFO": {
-			logLevel:      invalidLevel,
+			logLevel:      "INVALID",
 			expectedLevel: slog.LevelInfo,
 		},
 	}
@@ -73,9 +69,9 @@ func TestSetupLogging_InvalidLevelRemainsWithinOneRecord(t *testing.T) {
 		logLevel string
 		json     bool
 	}{
-		"text invalid level": {logLevel: invalidLevel},
+		"text invalid level": {logLevel: "INVALID"},
 		"text CR/LF input":   {logLevel: "INVALID\r\nforged log entry"},
-		"JSON invalid level": {logLevel: invalidLevel, json: true},
+		"JSON invalid level": {logLevel: "INVALID", json: true},
 		"JSON CR/LF input":   {logLevel: "INVALID\r\nforged log entry", json: true},
 	}
 	for testName, testCase := range tests {
