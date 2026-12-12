@@ -39,27 +39,27 @@ A task passes when **all** its assertions pass **and** the LLM judge approves th
 
 <!-- model:gpt-5-mini start -->
 
-### gpt-5-mini — 2026-11-10
+### gpt-5-mini — 2026-12-08
 
-**Overall: 10/11 tasks passed (90%)**
+**Overall: 11/11 tasks passed (100%)**
 
 #### Task Results
 
 | # | Task | Result | toolsUsed | minCalls | maxCalls | Input Tokens | Output Tokens |
 |---|------|--------|-----------|----------|----------|--------------|---------------|
-| 1 | cve-cluster-list | Pass | Pass | Pass | Pass | 779 | 1581 |
-| 2 | cve-cluster-does-not-exist | Pass | Pass | Pass | Pass | 1523 | 1456 |
-| 3 | rhsa-not-supported | Pass | — | Pass | Pass | 645 | 2247 |
-| 4 | cve-detected-workloads | Pass | Pass | Pass | Pass | 1584 | 1660 |
-| 5 | cve-detected-clusters | Pass | Pass | Pass | Pass | 808 | 1863 |
-| 6 | cve-log4shell | Pass | Pass | Pass | Pass | 1081 | 2553 |
-| 7 | cve-cluster-does-exist | Pass | Pass | Pass | Pass | 534 | 834 |
-| 8 | cve-nonexistent | **Fail** | Pass | Pass | Pass | 2565 | 2332 |
-| 9 | list-clusters | Pass | Pass | Pass | Pass | 1719 | 804 |
-| 10 | cve-clusters-general | Pass | Pass | Pass | Pass | 2471 | 3074 |
-| 11 | cve-multiple | Pass | Pass | Pass | Pass | 1517 | 3743 |
+| 1 | cve-cluster-list | Pass | Pass | Pass | Pass | 483 | 1553 |
+| 2 | cve-detected-workloads | Pass | Pass | Pass | Pass | 560 | 1646 |
+| 3 | cve-cluster-does-exist | Pass | Pass | Pass | Pass | 534 | 1422 |
+| 4 | cve-cluster-does-not-exist | Pass | Pass | Pass | Pass | 1523 | 1702 |
+| 5 | cve-detected-clusters | Pass | Pass | Pass | Pass | 1832 | 2243 |
+| 6 | cve-clusters-general | Pass | Pass | Pass | Pass | 2917 | 2375 |
+| 7 | cve-nonexistent | Pass | Pass | Pass | Pass | 2292 | 2067 |
+| 8 | cve-multiple | Pass | Pass | Pass | Pass | 1319 | 3818 |
+| 9 | cve-log4shell | Pass | Pass | Pass | Pass | 1081 | 2607 |
+| 10 | list-clusters | Pass | Pass | Pass | Pass | 695 | 805 |
+| 11 | rhsa-not-supported | Pass | — | Pass | Pass | 645 | 1466 |
 
-**Total input tokens**: 15226 | **Total output tokens**: 22147
+**Total input tokens**: 13881 | **Total output tokens**: 21704
 
 <!-- model:gpt-5-mini end -->
 
