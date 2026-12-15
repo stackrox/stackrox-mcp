@@ -5,13 +5,14 @@ config:
   agent:
     type: "builtin.llm-agent"
     model: "openai:gpt-6-luna"
-    # Preserve the Chat Completions API used before mcpchecker v0.0.22.
-    useResponsesAPI: false
+    # gpt-6 models are reasoning models: Chat Completions rejects function
+    # (MCP) tools combined with reasoning, so the Responses API is required.
+    useResponsesAPI: true
   llmJudge:
     ref:
       type: "builtin.llm-agent"
       model: "openai:gpt-6-luna"
-      useResponsesAPI: false
+      useResponsesAPI: true
   mcpConfigFile: mcp-config-mock.yaml
   taskSets:
     # Assertion Fields Explained:
