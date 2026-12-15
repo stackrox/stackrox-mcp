@@ -33,6 +33,16 @@ jobs:
         with:
           cluster_name: stackrox-mcp-smoke
 
+      - name: Resolve latest StackRox nightly tag
+        id: stackrox-tag
+        run: |
+          # Quay returns tags newest first. Only the multi-arch tag is a manifest list (the -amd64/-arm64/... tags are not).
+          tag="$(curl -fsSL 'https://quay.io/api/v1/repository/stackrox-io/main/tag/?limit=15&onlyActiveTags=true&filter_tag_name=like:nightly' \
+            | jq -r '[.tags[] | select(.is_manifest_list) | .name] | first')"
+          [[ -n "$tag" && "$tag" != "null" ]] || { echo "No nightly tag found"; exit 1; }
+          echo "Using StackRox tag: ${tag}"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+
       - name: Checkout StackRox repository
         uses: actions/checkout@v4
         with:
@@ -40,54 +50,46 @@ jobs:
           path: stackrox-repo
           ref: release-5.0
 
-      - name: Deploy StackRox Central
+      # TODO(ROX-37886): Remove this and rely on stackrox/stackrox's scripts/roxie.sh instead.
+      - name: Install roxie
+        uses: stackrox/actions/roxie/install-cli@bcda9b2d6d2b644c267e699479656973e84ef7fa # ratchet:stackrox/actions@v1
+        with:
+          version: v0.4.17
+
+      - name: Deploy StackRox with roxie
         env:
-          MAIN_IMAGE_TAG: latest
-          SENSOR_HELM_DEPLOY: "true"
-          ROX_SCANNER_V4: "false"
-          ADMISSION_CONTROLLER: "false"
-          SCANNER_REPLICAS: "0"
-          COLLECTION_METHOD: "no_collection"
+          STACKROX_TAG: ${{ steps.stackrox-tag.outputs.tag }}
         run: |
           cd stackrox-repo
-          ./deploy/k8s/deploy-local.sh
+          roxie deploy \
+            --tag "${STACKROX_TAG}" \
+            --envrc "${RUNNER_TEMP}/roxie.env" \
+            --set roxie.imageRegistry=quay.io/stackrox-io \
+            --resources tiny \
+            --single-namespace \
+            --central-wait 10m \
+            --set central.spec.scannerV4.scannerComponent=Disabled \
+            --set central.spec.monitoring.openshift.enabled=false \
+            --set securedCluster.spec.scannerV4.scannerComponent=Disabled \
+            --set securedCluster.spec.perNode.collector.collection=NoCollection \
+            --set securedCluster.spec.admissionControl.enforcement=Disabled \
+            --set securedCluster.spec.admissionControl.replicas=1
 
-      - name: Wait for Central pods ready
-        run: kubectl wait --for=condition=ready --timeout=180s pod -l app=central -n stackrox
+          # shellcheck source=/dev/null
+          source "${RUNNER_TEMP}/roxie.env"
 
-      - name: Remove resource constraints from Sensor
-        run: |
-          # Use kubectl set resources to remove all resource constraints
-          kubectl set resources deployment/sensor -n stackrox \
-            --requests=cpu=0,memory=0 \
-            --limits=cpu=0,memory=0
+          echo "::add-mask::${ROX_ADMIN_PASSWORD}"
 
-          # Delete sensor pods to force recreation with new (empty) resources
-          kubectl delete pods -n stackrox -l app=sensor
+          # This workflow expects a different name.
+          export ROX_PASSWORD="$ROX_ADMIN_PASSWORD"
+          unset ROX_ADMIN_PASSWORD
 
-          # Wait a bit for pods to be deleted and recreated
-          sleep 10
-
-          # Wait for new pods to be ready
-          kubectl wait --for=condition=ready --timeout=300s pod -l app=sensor -n stackrox
-
-      - name: Extract Central password
-        id: extract-password
-        run: |
-          PASSWORD="$(cat stackrox-repo/deploy/k8s/central-deploy/password)"
-          echo "::add-mask::${PASSWORD}"
-          echo "password=${PASSWORD}" >> "$GITHUB_OUTPUT"
-
-      - name: Setup port-forward to Central
-        run: stackrox-repo/scale/dev/port-forward.sh 8000
+          env | grep "^ROX_" >> "$GITHUB_ENV"
 
       - name: Install go-junit-report
         run: go install github.com/jstemmer/go-junit-report/v2@v2.1.0
 
       - name: Run smoke tests with JUnit output
-        env:
-          ROX_ENDPOINT: localhost:8000
-          ROX_PASSWORD: ${{ steps.extract-password.outputs.password }}
         run: |
           go test -v -tags=smoke -cover -race -coverprofile=coverage-smoke.out -timeout=20m ./smoke 2>&1 | \
             tee /dev/stderr | \
