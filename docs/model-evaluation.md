@@ -101,7 +101,7 @@ A task passes when **all** its assertions pass **and** the LLM judge approves th
 1. **Configure the agent model** via environment variable or in `e2e-tests/mcpchecker/eval.yaml`:
 
    ```bash
-   export MODEL_NAME=gpt-5-nano
+   export MODEL_NAME=gpt-6-luna
    ```
 
 2. **Set judge environment variables**:
