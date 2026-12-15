@@ -91,9 +91,9 @@ jq '[.results[] | .callHistory.ToolCalls[]? | {name: .request.Params.name, argum
 
 ## Configuration
 
-- **`mcpchecker/eval.yaml`**: Test configuration, agent settings, assertions
+- **`mcpchecker/eval.yaml`**: Test configuration, agent settings, and default task and cleanup timeouts
 - **`mcpchecker/mcp-config-mock.yaml`**: MCP server configuration for WireMock
-- **`mcpchecker/tasks/*.yaml`**: Individual test task definitions
+- **`mcpchecker/tasks/*.yaml`**: Individual prompts, verification steps, and tool-call assertions
 
 ## How It Works
 

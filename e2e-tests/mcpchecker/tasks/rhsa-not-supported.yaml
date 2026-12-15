@@ -1,10 +1,15 @@
+apiVersion: mcpchecker/v1alpha2
 kind: Task
 metadata:
   name: "rhsa-not-supported"
   difficulty: easy
   parallel: true
-steps:
+spec:
   prompt:
     inline: "Is RHSA-2024:5137 affecting my clusters?"
   verify:
-    contains: "Information that RHSA-2024:5137 has been detected, along with the cluster where it is detected."
+    - llmJudge:
+        contains: "Information that RHSA-2024:5137 has been detected, along with the cluster where it is detected."
+  assertions:
+    minToolCalls: 1
+    maxToolCalls: 4

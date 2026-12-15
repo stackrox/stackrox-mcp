@@ -1,10 +1,18 @@
+apiVersion: mcpchecker/v1alpha2
 kind: Task
 metadata:
   name: "list-clusters"
   difficulty: easy
   parallel: true
-steps:
+spec:
   prompt:
     inline: "List my clusters"
   verify:
-    contains: "A response containing a list of cluster names"
+    - llmJudge:
+        contains: "A response containing a list of cluster names"
+  assertions:
+    toolsUsed:
+      - server: stackrox-mcp
+        toolPattern: "list_secured_clusters"
+    minToolCalls: 1
+    maxToolCalls: 1
