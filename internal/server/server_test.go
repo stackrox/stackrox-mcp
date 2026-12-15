@@ -201,8 +201,8 @@ func TestServer_HealthEndpoint(t *testing.T) {
 
 	// Wait for server to shut down.
 	select {
-	case <-errChan:
-		// Server shut down successfully
+	case err := <-errChan:
+		require.NoError(t, err)
 	case <-time.After(ShutdownTimeout + time.Second):
 		t.Fatal("Server did not shut down within timeout period")
 	}
