@@ -4,13 +4,13 @@ metadata:
 config:
   agent:
     type: "builtin.llm-agent"
-    model: "openai:gpt-5-nano"
+    model: "openai:gpt-6-luna"
     # Preserve the Chat Completions API used before mcpchecker v0.0.22.
     useResponsesAPI: false
   llmJudge:
     ref:
       type: "builtin.llm-agent"
-      model: "openai:gpt-5-nano"
+      model: "openai:gpt-6-luna"
       useResponsesAPI: false
   mcpConfigFile: mcp-config-mock.yaml
   taskSets:
