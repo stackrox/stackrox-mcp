@@ -59,12 +59,12 @@ fi
 
 # Set provider environment variables shared by the agent and judge
 export OPENAI_BASE_URL="${OPENAI_BASE_URL:-https://api.openai.com/v1}"
-export MODEL_NAME="${MODEL_NAME:-openai:gpt-5-nano}"
+export MODEL_NAME="${MODEL_NAME:-openai:gpt-6-luna}"
 
 echo "Configuration:"
 echo "  Central URL: ${STACKROX_MCP__CENTRAL__URL} (WireMock)"
 echo "  Agent: ${MODEL_NAME} (OpenAI)"
-echo "  Judge: openai:gpt-5-nano (OpenAI; configured in eval.yaml)"
+echo "  Judge: openai:gpt-6-luna (OpenAI; configured in eval.yaml)"
 echo "  MCP Server: stackrox-mcp (via go run)"
 echo ""
 

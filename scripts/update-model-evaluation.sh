@@ -17,12 +17,12 @@ usage() {
     echo "Update docs/model-evaluation.md with evaluation results from mcpchecker JSON output."
     echo ""
     echo "Options:"
-    echo "  --model-id    Model identifier (e.g. gpt-5-mini)"
+    echo "  --model-id    Model identifier (e.g. gpt-6-luna)"
     echo "  --results     Path to mcpchecker JSON results file"
     echo "  -h, --help    Show this help message"
     echo ""
     echo "Examples:"
-    echo "  $0 --model-id gpt-5 --results e2e-tests/mcpchecker/mcpchecker-stackrox-mcp-e2e-out.json"
+    echo "  $0 --model-id gpt-6-luna --results e2e-tests/mcpchecker/mcpchecker-stackrox-mcp-e2e-out.json"
     exit 1
 }
 
