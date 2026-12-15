@@ -50,6 +50,12 @@ jobs:
           MODEL_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: make e2e-test
 
+      - name: Verify E2E pass rates
+        run: >-
+          e2e-tests/bin/mcpchecker result verify
+          e2e-tests/mcpchecker/mcpchecker-stackrox-mcp-e2e-out.json
+          --task 0.90 --assertion 0.90
+
       - name: Parse test results
         if: always()
         id: parse_results
