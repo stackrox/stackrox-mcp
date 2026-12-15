@@ -1,5 +1,6 @@
 version: "2"
 run:
+  go: "1.27"
   timeout: 240m
   modules-download-mode: readonly
   allow-parallel-runners: true
@@ -15,6 +16,8 @@ linters:
     - wsl
     - depguard
     - exhaustruct
+    - exhaustruct_v5
+    - goconst
     - paralleltest
     - testpackage
     - noinlineerr
@@ -23,6 +26,10 @@ linters:
     - err113
     # allow replacements in go.mod
     - gomoddirectives
+  settings:
+    wrapcheck:
+      extra-ignore-sigs:
+        - "func github.com/stackrox/stackrox-mcp/internal/client.NewError("
 issues:
   max-issues-per-linter: 0
   max-same-issues: 0
