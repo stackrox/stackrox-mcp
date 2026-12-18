@@ -2,7 +2,7 @@ package main
 
 import (
 	"context"
-	"errors"
+	"io"
 	"net"
 	"net/http"
 	"strconv"
@@ -45,8 +45,9 @@ func TestGracefulShutdown(t *testing.T) {
 	//nolint:gosec,noctx
 	resp, err := http.Get(serverURL)
 	require.NoError(t, err, "Should be able to establish HTTP connection to server")
-
+	_, err = io.Copy(io.Discard, resp.Body)
 	require.NoError(t, resp.Body.Close())
+	require.NoError(t, err)
 
 	// Simulate shutdown signal by canceling context.
 	cancel()
@@ -54,11 +55,8 @@ func TestGracefulShutdown(t *testing.T) {
 	// Wait for server to shut down.
 	select {
 	case err := <-errChan:
-		// Server should shut down cleanly (either nil or context.Canceled).
-		if err != nil && errors.Is(err, context.Canceled) {
-			t.Errorf("Server returned unexpected error: %v", err)
-		}
-	case <-time.After(server.ShutdownTimeout):
+		require.NoError(t, err)
+	case <-time.After(server.ShutdownTimeout + time.Second):
 		t.Fatal("Server did not shut down within timeout period")
 	}
 }

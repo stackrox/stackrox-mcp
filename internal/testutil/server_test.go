@@ -13,13 +13,17 @@ import (
 )
 
 func TestWaitForServerReady_Immediate(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusOK)
+	peers := make(chan string, 2)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		peers <- r.RemoteAddr
+		_, _ = w.Write([]byte("ready"))
 	}))
 	defer server.Close()
 
-	err := WaitForServerReady(server.URL, 1*time.Second)
-	assert.NoError(t, err)
+	for range 2 {
+		require.NoError(t, WaitForServerReady(server.URL, time.Second))
+	}
+	assert.Equal(t, <-peers, <-peers)
 }
 
 func TestWaitForServerReady_AfterDelay(t *testing.T) {
