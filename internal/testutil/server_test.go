@@ -14,8 +14,10 @@ import (
 
 func TestWaitForServerReady_Immediate(t *testing.T) {
 	peers := make(chan string, 2)
+
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		peers <- r.RemoteAddr
+
 		_, _ = w.Write([]byte("ready"))
 	}))
 	defer server.Close()
@@ -23,7 +25,10 @@ func TestWaitForServerReady_Immediate(t *testing.T) {
 	for range 2 {
 		require.NoError(t, WaitForServerReady(server.URL, time.Second))
 	}
-	assert.Equal(t, <-peers, <-peers)
+
+	first, second := <-peers, <-peers
+
+	assert.Equal(t, first, second)
 }
 
 func TestWaitForServerReady_AfterDelay(t *testing.T) {
