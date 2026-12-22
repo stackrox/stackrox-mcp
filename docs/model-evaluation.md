@@ -89,6 +89,32 @@ A task passes when **all** its assertions pass **and** the LLM judge approves th
 
 <!-- model:gpt-5 end -->
 
+<!-- model:gpt-6-luna start -->
+
+### gpt-6-luna — 2026-12-22
+
+**Overall: 10/11 tasks passed (90%)**
+
+#### Task Results
+
+| # | Task | Result | toolsUsed | minCalls | maxCalls | Input Tokens | Output Tokens |
+|---|------|--------|-----------|----------|----------|--------------|---------------|
+| 1 | list-clusters | Pass | Pass | Pass | Pass | 399 | 87 |
+| 2 | cve-detected-workloads | Pass | Pass | Pass | Pass | 251 | 99 |
+| 3 | rhsa-not-supported | Pass | — | Pass | Pass | 550 | 233 |
+| 4 | cve-cluster-list | Pass | Pass | Pass | Pass | 443 | 210 |
+| 5 | cve-nonexistent | **Fail** | **Fail** | **Fail** | Pass | 188 | 163 |
+| 6 | cve-detected-clusters | Pass | Pass | Pass | Pass | 473 | 219 |
+| 7 | cve-cluster-does-not-exist | Pass | Pass | Pass | Pass | 178 | 225 |
+| 8 | cve-clusters-general | Pass | Pass | Pass | Pass | 523 | 263 |
+| 9 | cve-multiple | Pass | Pass | Pass | Pass | 2049 | 418 |
+| 10 | cve-log4shell | Pass | Pass | Pass | Pass | 718 | 334 |
+| 11 | cve-cluster-does-exist | Pass | Pass | Pass | Pass | 516 | 461 |
+
+**Total input tokens**: 6288 | **Total output tokens**: 2712
+
+<!-- model:gpt-6-luna end -->
+
 ## How to Run Evaluations
 
 ### Prerequisites
