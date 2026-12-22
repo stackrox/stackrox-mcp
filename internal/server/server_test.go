@@ -2,7 +2,7 @@ package server
 
 import (
 	"context"
-	"errors"
+	"io"
 	"net"
 	"net/http"
 	"strconv"
@@ -146,11 +146,10 @@ func TestServer_Start(t *testing.T) {
 	// Establish actual HTTP connection to verify server is responding.
 	//nolint:gosec,noctx
 	resp, err := http.Get(serverURL)
-	if err == nil {
-		_ = resp.Body.Close()
-	}
-	// We don't require a successful response, just that we can connect
 	require.NoError(t, err, "Should be able to establish HTTP connection to server")
+	_, err = io.Copy(io.Discard, resp.Body)
+	require.NoError(t, resp.Body.Close())
+	require.NoError(t, err)
 
 	// Trigger graceful shutdown.
 	cancel()
@@ -158,11 +157,8 @@ func TestServer_Start(t *testing.T) {
 	// Wait for server to shut down.
 	select {
 	case err := <-errChan:
-		// Server should shut down cleanly.
-		if err != nil && errors.Is(err, context.Canceled) {
-			t.Errorf("Server returned unexpected error: %v", err)
-		}
-	case <-time.After(ShutdownTimeout):
+		require.NoError(t, err)
+	case <-time.After(ShutdownTimeout + time.Second):
 		t.Fatal("Server did not shut down within timeout period")
 	}
 }
@@ -191,7 +187,9 @@ func TestServer_HealthEndpoint(t *testing.T) {
 	//nolint:noctx
 	resp, err := http.Get(serverURL + "/health")
 	require.NoError(t, err, "Health endpoint should be reachable")
+	_, err = io.Copy(io.Discard, resp.Body)
 	require.NoError(t, resp.Body.Close())
+	require.NoError(t, err)
 
 	assert.Equal(t, http.StatusOK, resp.StatusCode, "Health endpoint should return 200 OK")
 	assert.Equal(t, "application/json", resp.Header.Get("Content-Type"), "Health endpoint should return JSON")

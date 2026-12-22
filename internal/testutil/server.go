@@ -2,6 +2,7 @@ package testutil
 
 import (
 	"fmt"
+	"io"
 	"net/http"
 	"time"
 )
@@ -19,6 +20,7 @@ func WaitForServerReady(address string, timeout time.Duration) error {
 		//nolint:noctx
 		resp, err := client.Get(address)
 		if err == nil {
+			_, _ = io.Copy(io.Discard, resp.Body)
 			_ = resp.Body.Close()
 
 			return nil
